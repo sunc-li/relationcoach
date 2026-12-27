@@ -8,6 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -63,6 +64,12 @@ jobs:
           android.useAndroidX=true
           kotlin.code.style=official
           android.nonTransitiveRClass=true
+          org.gradle.daemon=false
+          org.gradle.parallel=false
+          kotlin.compiler.execution.strategy=in-process
+          kapt.use.worker.api=false
+          org.gradle.internal.http.connectionTimeout=60000
+          org.gradle.internal.http.socketTimeout=60000
           EOF
 
           cat <<'EOF' > app/build.gradle.kts
@@ -2127,7 +2134,7 @@ jobs:
           gradle-version: '8.6'
 
       - name: Build Debug APK
-        run: gradle assembleDebug --stacktrace
+        run: gradle assembleDebug --no-daemon --console=plain --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
